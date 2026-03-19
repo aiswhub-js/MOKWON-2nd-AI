@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI융복합전공생 2차 선발 결과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 상단 헤더 */
+        .header {
+            background: #990033;
+            color: #fff;
+            padding: 0;
+        }
+
+        .header-top {
+            background: #7a0029;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #e8a0b8;
+            letter-spacing: 1px;
+        }
+
+        .header-main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header-main h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* 메인 컨텐츠 */
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        /* 입력 화면 */
+        .search-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 50px 60px;
+            max-width: 580px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .search-card .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #990033;
+            margin-bottom: 10px;
+        }
+
+        .search-card .subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .input-group input {
+            width: 240px;
+            padding: 12px 16px;
+            border: 2px solid #d0d7e2;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Noto Sans KR', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #990033;
+        }
+
+        .submit-btn {
+            background: #990033;
+            color: #fff;
+            border: none;
+            padding: 13px 44px;
+            font-size: 16px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #b3003f;
+        }
+
+        /* 결과 화면 */
+        .result-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 60px;
+            max-width: 620px;
+            width: 100%;
+            text-align: center;
+            display: none;
+        }
+
+        .result-card .congrats-icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+        }
+
+        .result-card .congrats-text {
+            font-size: 26px;
+            font-weight: 700;
+            color: #990033;
+            line-height: 1.5;
+            margin-bottom: 36px;
+        }
+
+        .result-info {
+            background: #f4f6f9;
+            border-radius: 10px;
+            padding: 28px 36px;
+            display: inline-block;
+            text-align: left;
+        }
+
+        .result-info .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .result-info .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-info .info-label {
+            font-weight: 700;
+            color: #990033;
+            width: 90px;
+            flex-shrink: 0;
+        }
+
+        .result-info .info-value {
+            color: #333;
+        }
+
+        .back-btn {
+            margin-top: 36px;
+            background: transparent;
+            color: #990033;
+            border: 2px solid #990033;
+            padding: 11px 36px;
+            font-size: 15px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #b3003f;
+            color: #fff;
+        }
+
+        /* 모달 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 36px 44px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: modalIn 0.25s ease;
+        }
+
+        @keyframes modalIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-box .modal-icon {
+            font-size: 40px;
+            margin-bottom: 14px;
+        }
+
+        .modal-box .modal-msg {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .modal-box .modal-hint {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 16px;
+        }
+
+        /* 푸터 */
+        .footer {
+            background: #990033;
+            color: #e8a0b8;
+            text-align: center;
+            padding: 18px 0;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .search-card {
+                padding: 36px 24px;
+            }
+            .search-card .title {
+                font-size: 22px;
+            }
+            .input-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .input-group input {
+                width: 100%;
+            }
+            .result-card {
+                padding: 40px 24px;
+            }
+            .result-card .congrats-text {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 헤더 -->
+    <div class="header">
+        <div class="header-top">MOKWON UNIVERSITY</div>
+        <div class="header-main">
+            <h1>목원대학교 AI융복합전공</h1>
+        </div>
+    </div>
+
+    <!-- 메인 -->
+    <div class="main-container">
+
+        <!-- 학번 입력 화면 -->
+        <div class="search-card" id="searchCard">
+            <div class="title">AI융복합전공생 2차 선발 결과</div>
+            <div class="subtitle">학번을 입력하여 선발 결과를 확인하세요</div>
+            <div class="input-group">
+                <label for="studentId">지원자 학번</label>
+                <input type="text" id="studentId" placeholder="학번 7자리 입력" maxlength="7" inputmode="numeric">
+            </div>
+            <button class="submit-btn" onclick="checkResult()">선발결과 확인</button>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div class="result-card" id="resultCard">
+            <div class="congrats-icon">🎉</div>
+            <div class="congrats-text">축하합니다!<br>AI융복합전공생으로<br>선발되셨습니다</div>
+            <div class="result-info">
+                <div class="info-row">
+                    <span class="info-label">전공명</span>
+                    <span class="info-value" id="resMajor"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">이름</span>
+                    <span class="info-value" id="resName"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">학번</span>
+                    <span class="info-value" id="resId"></span>
+                </div>
+            </div>
+            <br>
+            <button class="back-btn" onclick="goBack()">돌아가기</button>
+        </div>
+
+    </div>
+
+    <!-- 모달 -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-icon" id="modalIcon">⚠️</div>
+            <div class="modal-msg" id="modalMsg"></div>
+            <div class="modal-hint">화면 아무 곳이나 클릭하면 닫힙니다</div>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <div class="footer"></div>
+
+    <script>
+        // 합격자 데이터
+        const passedStudents = [
+            { major: "AR·VR·XR전공", name: "박준후", id: "2260014", dept: "게임소프트웨어공학과" },
+            { major: "AR·VR·XR전공", name: "김영우", id: "2260007", dept: "게임소프트웨어공학과" },
+            { major: "AI융합콘텐츠전공", name: "최지훈", id: "2499042", dept: "연극영화영상학부" },
+            { major: "AI융합콘텐츠전공", name: "박선영", id: "2374034", dept: "웹툰학과" },
+            { major: "AI융합콘텐츠전공", name: "김동욱", id: "2499003", dept: "연극영화영상학부" },
+            { major: "AI융합콘텐츠전공", name: "이인서", id: "2474055", dept: "웹툰학과" },
+            { major: "AI융합콘텐츠전공", name: "박규림", id: "2374032", dept: "웹툰학과" },
+            { major: "AI융합콘텐츠전공", name: "김현서", id: "2474023", dept: "웹툰학과" },
+            { major: "AI융합콘텐츠전공", name: "김민영", id: "2474014", dept: "웹툰학과" },
+            { major: "AI융합콘텐츠전공", name: "김태희", id: "2474022", dept: "웹툰학과" },
+            { major: "AI융합콘텐츠전공", name: "국빈", id: "2474006", dept: "웹툰학과" },
+            { major: "콘텐츠플랫폼 보안전공", name: "김택준", id: "2551015", dept: "컴퓨터공학과(컴퓨터융합학부)" },
+            { major: "콘텐츠플랫폼 보안전공", name: "박가혜", id: "2592011", dept: "컴퓨터공학과(컴퓨터융합학부)" },
+            { major: "콘텐츠플랫폼 보안전공", name: "이광민", id: "2351019", dept: "컴퓨터공학과(컴퓨터융합학부)" },
+            { major: "콘텐츠플랫폼 보안전공", name: "문준수", id: "2051016", dept: "컴퓨터공학과(컴퓨터융합학부)" },
+            { major: "콘텐츠플랫폼 보안전공", name: "이태영", id: "2251026", dept: "컴퓨터공학과(컴퓨터융합학부)" }
+        ];
+
+        const input = document.getElementById('studentId');
+
+        // 숫자만 입력 가능 + 7자리 제한
+        input.addEventListener('input', function () {
+            const value = this.value;
+
+            // 숫자가 아닌 문자 감지
+            if (/[^0-9]/.test(value)) {
+                this.value = value.replace(/[^0-9]/g, '');
+                showModal("숫자만 입력이 가능합니다");
+                return;
+            }
+
+            // 8자리 이상 방지
+            if (value.length > 7) {
+                this.value = value.slice(0, 7);
+                showModal("학번은 7자리까지 입력 가능합니다");
+            }
+        });
+
+        // Enter 키로도 확인 가능
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') checkResult();
+        });
+
+        function checkResult() {
+            const studentId = input.value.trim();
+
+            if (!studentId) {
+                showModal("학번을 입력해주세요");
+                return;
+            }
+
+            const found = passedStudents.find(s => s.id === studentId);
+
+            if (found) {
+                // 합격자 → 결과 화면 표시
+                document.getElementById('resMajor').textContent = found.major;
+                document.getElementById('resName').textContent = found.name;
+                document.getElementById('resId').textContent = found.id;
+
+                document.getElementById('searchCard').style.display = 'none';
+                document.getElementById('resultCard').style.display = 'block';
+            } else {
+                showModal("AI융복합전공 2차 선발 지원자가 아닙니다");
+            }
+        }
+
+        function goBack() {
+            document.getElementById('resultCard').style.display = 'none';
+            document.getElementById('searchCard').style.display = 'block';
+            input.value = '';
+        }
+
+        function showModal(msg) {
+            document.getElementById('modalMsg').textContent = msg;
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        // 모달 바깥 어디를 클릭해도 닫힘 (이미 overlay onclick에 설정됨)
+    </script>
+</body>
+</html>
